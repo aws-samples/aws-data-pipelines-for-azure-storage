@@ -59,8 +59,7 @@ resource "aws_secretsmanager_secret_version" "SecretsManagerSecret" {
     bloburl     = var.AzureBlobURL
     tenantid    = var.AzureTenantID
     appid       = var.AzureApplicationID
-    appsecret   = var.AzureAuthMethod == "FederatedIdentity" ? "" : var.AzureSecretKey
-    authmethod  = var.AzureAuthMethod
+    appsecret   = var.AzureSecretKey
     bucket_name = "${aws_s3_bucket.S3Bucket.bucket}"
     isactive    = "True"
     begindate   = var.BlobToS3SyncStartDate
@@ -80,7 +79,6 @@ resource "aws_secretsmanager_secret_version" "SecretsManagerSecret" {
 #     tenantid    = data.azurerm_client_config.current.tenant_id
 #     appid       = azuread_application.AppRegistration.application_id
 #     appsecret   = azuread_application_password.AppPassword.value
-#     authmethod  = "ClientSecret"
 #     bucket_name = "${aws_s3_bucket.S3Bucket.bucket}"
 #     isactive    = "True"
 #     begindate   = var.BlobToS3SyncStartDate
@@ -478,6 +476,7 @@ resource "aws_lambda_layer_version" "azure-arm-storage" {
 
 resource "aws_lambda_function" "LambdaFunction01" {
   filename                       = "../CFN/cid-azure-lambda01.zip"
+  source_code_hash               = filebase64sha256("../CFN/cid-azure-lambda01.zip")
   function_name                  = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda01")
   description                    = "Cloud Intelligence Dashboard for Azure Lambda01 (blobcopy-launch-qualification)"
   architectures                  = ["arm64"]
@@ -496,6 +495,7 @@ resource "aws_lambda_function" "LambdaFunction01" {
       maxPartitionsPerFile = var.MaxPartitionsPerFile
       UseFullFilePath      = var.UseFullFilePath
       resourcePrefix       = var.PrefixCode
+      authMethod           = var.AzureAuthMethod
     }
   }
   ephemeral_storage {
@@ -521,6 +521,7 @@ resource "aws_lambda_function" "LambdaFunction01" {
 
 resource "aws_lambda_function" "LambdaFunction02" {
   filename                       = "../CFN/cid-azure-lambda02.zip"
+  source_code_hash               = filebase64sha256("../CFN/cid-azure-lambda02.zip")
   function_name                  = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda02")
   description                    = "Cloud Intelligence Dashboard for Azure Lambda02 (blobcopy-find-blobs)"
   architectures                  = ["arm64"]
@@ -560,17 +561,18 @@ resource "aws_lambda_function" "LambdaFunction02" {
 }
 
 resource "aws_lambda_function" "LambdaFunction03" {
-  filename      = "../CFN/cid-azure-lambda03.zip"
-  function_name = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda03")
-  description   = "Cloud Intelligence Dashboard for Azure Lambda03 (blobcopy-download)"
-  architectures = ["arm64"]
-  handler       = "blobcopy-download.lambda_handler"
-  kms_key_arn   = aws_kms_key.KMSKey.arn
-  layers        = [aws_lambda_layer_version.azure-arm-identity.arn, aws_lambda_layer_version.azure-arm-storage.arn]
-  role          = aws_iam_role.LambdaIAM.arn
-  runtime       = "python3.13"
-  memory_size   = 5120
-  timeout       = 900
+  filename         = "../CFN/cid-azure-lambda03.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda03.zip")
+  function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda03")
+  description      = "Cloud Intelligence Dashboard for Azure Lambda03 (blobcopy-download)"
+  architectures    = ["arm64"]
+  handler          = "blobcopy-download.lambda_handler"
+  kms_key_arn      = aws_kms_key.KMSKey.arn
+  layers           = [aws_lambda_layer_version.azure-arm-identity.arn, aws_lambda_layer_version.azure-arm-storage.arn]
+  role             = aws_iam_role.LambdaIAM.arn
+  runtime          = "python3.13"
+  memory_size      = 5120
+  timeout          = 900
 
   ephemeral_storage {
     size = 5120
@@ -599,16 +601,17 @@ resource "aws_lambda_function" "LambdaFunction03" {
 }
 
 resource "aws_lambda_function" "LambdaFunction04" {
-  filename      = "../CFN/cid-azure-lambda04.zip"
-  function_name = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda04")
-  description   = "Cloud Intelligence Dashboard for Azure Lambda04 (blobcopy-largefile-initializer)"
-  architectures = ["arm64"]
-  handler       = "blobcopy-large-file-initiator.lambda_handler"
-  kms_key_arn   = aws_kms_key.KMSKey.arn
-  role          = aws_iam_role.LambdaIAM.arn
-  runtime       = "python3.13"
-  memory_size   = 1024
-  timeout       = 900
+  filename         = "../CFN/cid-azure-lambda04.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda04.zip")
+  function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda04")
+  description      = "Cloud Intelligence Dashboard for Azure Lambda04 (blobcopy-largefile-initializer)"
+  architectures    = ["arm64"]
+  handler          = "blobcopy-large-file-initiator.lambda_handler"
+  kms_key_arn      = aws_kms_key.KMSKey.arn
+  role             = aws_iam_role.LambdaIAM.arn
+  runtime          = "python3.13"
+  memory_size      = 1024
+  timeout          = 900
 
   ephemeral_storage {
     size = 512
@@ -627,17 +630,18 @@ resource "aws_lambda_function" "LambdaFunction04" {
 }
 
 resource "aws_lambda_function" "LambdaFunction05" {
-  filename      = "../CFN/cid-azure-lambda05.zip"
-  function_name = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda05")
-  description   = "Cloud Intelligence Dashboard for Azure Lambda05 (blobcopy-largefile-parter)"
-  architectures = ["arm64"]
-  handler       = "blobcopy-large-file-part.lambda_handler"
-  kms_key_arn   = aws_kms_key.KMSKey.arn
-  layers        = [aws_lambda_layer_version.azure-arm-identity.arn, aws_lambda_layer_version.azure-arm-storage.arn]
-  role          = aws_iam_role.LambdaIAM.arn
-  runtime       = "python3.13"
-  memory_size   = 2056
-  timeout       = 900
+  filename         = "../CFN/cid-azure-lambda05.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda05.zip")
+  function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda05")
+  description      = "Cloud Intelligence Dashboard for Azure Lambda05 (blobcopy-largefile-parter)"
+  architectures    = ["arm64"]
+  handler          = "blobcopy-large-file-part.lambda_handler"
+  kms_key_arn      = aws_kms_key.KMSKey.arn
+  layers           = [aws_lambda_layer_version.azure-arm-identity.arn, aws_lambda_layer_version.azure-arm-storage.arn]
+  role             = aws_iam_role.LambdaIAM.arn
+  runtime          = "python3.13"
+  memory_size      = 2056
+  timeout          = 900
 
   ephemeral_storage {
     size = 512
@@ -666,16 +670,17 @@ resource "aws_lambda_function" "LambdaFunction05" {
 }
 
 resource "aws_lambda_function" "LambdaFunction06" {
-  filename      = "../CFN/cid-azure-lambda06.zip"
-  function_name = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda06")
-  description   = "Cloud Intelligence Dashboard for Azure Lambda06 (blobcopy-largefile-recombinater)"
-  architectures = ["arm64"]
-  handler       = "blobcopy-large-file-recombinator.lambda_handler"
-  kms_key_arn   = aws_kms_key.KMSKey.arn
-  role          = aws_iam_role.LambdaIAM.arn
-  runtime       = "python3.13"
-  memory_size   = 1024
-  timeout       = 900
+  filename         = "../CFN/cid-azure-lambda06.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda06.zip")
+  function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda06")
+  description      = "Cloud Intelligence Dashboard for Azure Lambda06 (blobcopy-largefile-recombinater)"
+  architectures    = ["arm64"]
+  handler          = "blobcopy-large-file-recombinator.lambda_handler"
+  kms_key_arn      = aws_kms_key.KMSKey.arn
+  role             = aws_iam_role.LambdaIAM.arn
+  runtime          = "python3.13"
+  memory_size      = 1024
+  timeout          = 900
 
   ephemeral_storage {
     size = 512

@@ -267,24 +267,21 @@ Resources:
       Name: !Sub ${PrefixCode}sms${EnvironmentCode}cidazure
       Description: Cloud Intelligence Dashboard Secrets
       KmsKeyId: !GetAtt KMSKey.Arn
-      SecretString: !Sub
-        - |
-          {
-            "bloburl":"${AzureBlobURL}",
-            "tenantid":"${AzureTenantID}",
-            "appid":"${AzureApplicationID}",
-            "appsecret":"${AzureAppSecret}",
-            "authmethod":"${AzureAuthMethod}",
-            "bucket_name":"${S3Bucket}",
-            "isactive":"True",
-            "begindate":"${BlobToS3SyncStartDate}",
-            "sns_arn_l1":"${SNSTopicL1L2}",
-            "sns_arn_l2":"${SNSTopicL2L3}",
-            "sns_arn_l3":"${SNSTopicLargeFileInit}",
-            "sns_arn_l4":"${SNSTopicLargeFilePart}",
-            "sns_arn_l5":"${SNSTopicLargeFileRecomb}"
-          }
-        - AzureAppSecret: !If [UseFederatedIdentity, "", !Ref AzureSecretKey]
+      SecretString: !Sub |
+        {
+          "bloburl":"${AzureBlobURL}",
+          "tenantid":"${AzureTenantID}",
+          "appid":"${AzureApplicationID}",
+          "appsecret":"${AzureSecretKey}",
+          "bucket_name":"${S3Bucket}",
+          "isactive":"True",
+          "begindate":"${BlobToS3SyncStartDate}",
+          "sns_arn_l1":"${SNSTopicL1L2}",
+          "sns_arn_l2":"${SNSTopicL2L3}",
+          "sns_arn_l3":"${SNSTopicLargeFileInit}",
+          "sns_arn_l4":"${SNSTopicLargeFilePart}",
+          "sns_arn_l5":"${SNSTopicLargeFileRecomb}"
+        }
       Tags:
         - Key: Owner
           Value: !Sub ${OwnerTag}
@@ -1223,6 +1220,7 @@ Resources:
           maxPartitionsPerFile: !Ref MaxPartitionsPerFile
           UseFullFilePath: !Ref UseFullFilePath
           resourcePrefix: !Ref PrefixCode
+          authMethod: !Ref AzureAuthMethod
       FunctionName: !Sub ${PrefixCode}lmd${EnvironmentCode}cidazurelambda01
       Handler: blobcopy-launch-qualification.lambda_handler
       KmsKeyArn: !GetAtt KMSKey.Arn
