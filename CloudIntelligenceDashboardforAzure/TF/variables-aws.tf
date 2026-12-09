@@ -54,7 +54,7 @@ variable "AzureTenantID" {
   default     = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 }
 variable "AzureAuthMethod" {
-  description = "How the Lambda functions sign in to Microsoft Entra ID. ClientSecret stores the app registration client secret in Secrets Manager. FederatedIdentity stores no secret: the Lambda role uses IAM outbound identity federation, and the app registration needs a federated identity credential (see the azure_federated_credential outputs)."
+  description = "Sign-in to Microsoft Entra ID. FederatedIdentity stores no client secret and needs a federated identity credential for the Lambda role arn:aws:iam::<account-id>:role/<PrefixCode>iar<EnvironmentCode>cidazurelambda (see README)."
   type        = string
   default     = "ClientSecret"
 

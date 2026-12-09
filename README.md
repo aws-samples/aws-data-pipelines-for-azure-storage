@@ -94,7 +94,7 @@ By default the Lambda functions sign in to Microsoft Entra ID with the app regis
 
 2. Deploy with `AzureAuthMethod` set to `FederatedIdentity` (CloudFormation parameter, or `terraform.tfvars`). Leave `AzureSecretKey` at its default, it is not used. The sign-in method reaches the Lambda functions as an environment variable, so the Secrets Manager secret keeps its existing structure. Upload the updated Lambda zip files to your source bucket first.
 
-3. Add a federated identity credential to the Entra ID app registration. Use the issuer from step 1, and the Lambda role ARN from the `AzureFederatedCredentialSubject` stack output (Terraform: `azure_federated_credential_subject`):
+3. Add a federated identity credential to the Entra ID app registration. Use the issuer from step 1, and the Lambda role ARN as the subject: `arn:aws:iam::<account-id>:role/<PrefixCode>iar<EnvironmentCode>cidazurelambda`.
 
    ```
    az ad app federated-credential create --id <AzureApplicationID> --parameters '{

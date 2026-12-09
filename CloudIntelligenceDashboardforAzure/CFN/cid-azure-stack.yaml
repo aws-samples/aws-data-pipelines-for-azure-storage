@@ -107,7 +107,7 @@ Parameters:
     NoEcho: true
   AzureAuthMethod:
     Type: String
-    Description: How the Lambda functions sign in to Microsoft Entra ID. "ClientSecret" stores the app registration client secret in Secrets Manager. "FederatedIdentity" stores no secret; the Lambda role uses IAM outbound identity federation, and the app registration needs a federated identity credential (see the AzureFederatedCredential outputs). Requires outbound identity federation to be enabled in this AWS account
+    Description: Sign-in to Microsoft Entra ID. FederatedIdentity stores no client secret and needs a federated identity credential for the Lambda role arn:aws:iam::<account-id>:role/<PrefixCode>iar<EnvironmentCode>cidazurelambda (see README)
     Default: ClientSecret
     AllowedValues:
       - ClientSecret
@@ -1228,7 +1228,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda01.zip
+        S3Key: cid-azure-lambda01-v2.zip
       MemorySize: 128
       ReservedConcurrentExecutions: 1
       Role: !GetAtt LambdaIAM.Arn
@@ -1264,7 +1264,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda02.zip
+        S3Key: cid-azure-lambda02-v2.zip
       MemorySize: 2560
       ReservedConcurrentExecutions: 1
       Role: !GetAtt LambdaIAM.Arn
@@ -1309,7 +1309,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda03.zip
+        S3Key: cid-azure-lambda03-v2.zip
       MemorySize: 5120
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
@@ -1353,7 +1353,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda04.zip
+        S3Key: cid-azure-lambda04-v2.zip
       MemorySize: 1024
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
@@ -1388,7 +1388,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda05.zip
+        S3Key: cid-azure-lambda05-v2.zip
       MemorySize: 2056
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
@@ -1432,7 +1432,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda06.zip
+        S3Key: cid-azure-lambda06-v2.zip
       MemorySize: 1024
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
@@ -2064,17 +2064,3 @@ Resources:
             }
           ]
         }
-
-Outputs:
-  AzureFederatedCredentialSubject:
-    Condition: UseFederatedIdentity
-    Description: Subject for the federated identity credential on the Microsoft Entra ID app registration
-    Value: !GetAtt LambdaIAM.Arn
-  AzureFederatedCredentialAudience:
-    Condition: UseFederatedIdentity
-    Description: Audience for the federated identity credential on the Microsoft Entra ID app registration
-    Value: api://AzureADTokenExchange
-  AzureFederatedCredentialIssuer:
-    Condition: UseFederatedIdentity
-    Description: The issuer is unique to this AWS account. Read it with 'aws iam get-outbound-web-identity-federation-info' (IssuerIdentifier)
-    Value: !Sub "See IssuerIdentifier in 'aws iam get-outbound-web-identity-federation-info' for account ${AWS::AccountId}"

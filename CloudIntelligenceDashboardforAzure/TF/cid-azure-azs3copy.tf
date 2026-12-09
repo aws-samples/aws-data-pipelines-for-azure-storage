@@ -331,8 +331,8 @@ resource "aws_security_group" "LambdaSecurityGroup" {
 }
 
 resource "aws_iam_role_policy" "LambdaIAM" {
-  name  = format("%s%s%s%s", var.PrefixCode, "irp", var.EnvironmentCode, "cidazurelambdas3")
-  role  = aws_iam_role.LambdaIAM.id
+  name = format("%s%s%s%s", var.PrefixCode, "irp", var.EnvironmentCode, "cidazurelambdas3")
+  role = aws_iam_role.LambdaIAM.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = concat([
@@ -442,8 +442,8 @@ resource "aws_iam_role" "EventBridgeIAM" {
 }
 
 resource "aws_iam_role_policy" "EventBridgeIAM" {
-  name  = format("%s%s%s%s", var.PrefixCode, "irp", var.EnvironmentCode, "cidazureeventbrg")
-  role  = aws_iam_role.EventBridgeIAM.id
+  name = format("%s%s%s%s", var.PrefixCode, "irp", var.EnvironmentCode, "cidazureeventbrg")
+  role = aws_iam_role.EventBridgeIAM.id
   policy = jsonencode({
     Version = "2012-10-17",
     Statement = [
@@ -475,8 +475,8 @@ resource "aws_lambda_layer_version" "azure-arm-storage" {
 }
 
 resource "aws_lambda_function" "LambdaFunction01" {
-  filename                       = "../CFN/cid-azure-lambda01.zip"
-  source_code_hash               = filebase64sha256("../CFN/cid-azure-lambda01.zip")
+  filename                       = "../CFN/cid-azure-lambda01-v2.zip"
+  source_code_hash               = filebase64sha256("../CFN/cid-azure-lambda01-v2.zip")
   function_name                  = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda01")
   description                    = "Cloud Intelligence Dashboard for Azure Lambda01 (blobcopy-launch-qualification)"
   architectures                  = ["arm64"]
@@ -520,8 +520,8 @@ resource "aws_lambda_function" "LambdaFunction01" {
 }
 
 resource "aws_lambda_function" "LambdaFunction02" {
-  filename                       = "../CFN/cid-azure-lambda02.zip"
-  source_code_hash               = filebase64sha256("../CFN/cid-azure-lambda02.zip")
+  filename                       = "../CFN/cid-azure-lambda02-v2.zip"
+  source_code_hash               = filebase64sha256("../CFN/cid-azure-lambda02-v2.zip")
   function_name                  = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda02")
   description                    = "Cloud Intelligence Dashboard for Azure Lambda02 (blobcopy-find-blobs)"
   architectures                  = ["arm64"]
@@ -561,8 +561,8 @@ resource "aws_lambda_function" "LambdaFunction02" {
 }
 
 resource "aws_lambda_function" "LambdaFunction03" {
-  filename         = "../CFN/cid-azure-lambda03.zip"
-  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda03.zip")
+  filename         = "../CFN/cid-azure-lambda03-v2.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda03-v2.zip")
   function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda03")
   description      = "Cloud Intelligence Dashboard for Azure Lambda03 (blobcopy-download)"
   architectures    = ["arm64"]
@@ -601,8 +601,8 @@ resource "aws_lambda_function" "LambdaFunction03" {
 }
 
 resource "aws_lambda_function" "LambdaFunction04" {
-  filename         = "../CFN/cid-azure-lambda04.zip"
-  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda04.zip")
+  filename         = "../CFN/cid-azure-lambda04-v2.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda04-v2.zip")
   function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda04")
   description      = "Cloud Intelligence Dashboard for Azure Lambda04 (blobcopy-largefile-initializer)"
   architectures    = ["arm64"]
@@ -630,8 +630,8 @@ resource "aws_lambda_function" "LambdaFunction04" {
 }
 
 resource "aws_lambda_function" "LambdaFunction05" {
-  filename         = "../CFN/cid-azure-lambda05.zip"
-  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda05.zip")
+  filename         = "../CFN/cid-azure-lambda05-v2.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda05-v2.zip")
   function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda05")
   description      = "Cloud Intelligence Dashboard for Azure Lambda05 (blobcopy-largefile-parter)"
   architectures    = ["arm64"]
@@ -670,8 +670,8 @@ resource "aws_lambda_function" "LambdaFunction05" {
 }
 
 resource "aws_lambda_function" "LambdaFunction06" {
-  filename         = "../CFN/cid-azure-lambda06.zip"
-  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda06.zip")
+  filename         = "../CFN/cid-azure-lambda06-v2.zip"
+  source_code_hash = filebase64sha256("../CFN/cid-azure-lambda06-v2.zip")
   function_name    = format("%s%s%s%s", var.PrefixCode, "lmd", var.EnvironmentCode, "cidazurelambda06")
   description      = "Cloud Intelligence Dashboard for Azure Lambda06 (blobcopy-largefile-recombinater)"
   architectures    = ["arm64"]
@@ -842,8 +842,8 @@ resource "aws_cloudwatch_event_rule" "ScheduledRule" {
 }
 
 resource "aws_cloudwatch_event_target" "ScheduledRule" {
-  rule  = aws_cloudwatch_event_rule.ScheduledRule.name
-  arn   = aws_lambda_function.LambdaFunction01.arn
+  rule = aws_cloudwatch_event_rule.ScheduledRule.name
+  arn  = aws_lambda_function.LambdaFunction01.arn
 }
 
 resource "aws_lambda_permission" "LambdaPermissionScheduledRule" {
@@ -1125,14 +1125,4 @@ resource "aws_cloudwatch_dashboard" "CloudwatchDashboard" {
     ]
   }
 EOF
-}
-
-### Values for the federated identity credential on the Microsoft Entra ID app registration (FederatedIdentity only)
-output "azure_federated_credential_subject" {
-  description = "Subject for the federated identity credential"
-  value       = var.AzureAuthMethod == "FederatedIdentity" ? aws_iam_role.LambdaIAM.arn : null
-}
-output "azure_federated_credential_audience" {
-  description = "Audience for the federated identity credential"
-  value       = var.AzureAuthMethod == "FederatedIdentity" ? "api://AzureADTokenExchange" : null
 }

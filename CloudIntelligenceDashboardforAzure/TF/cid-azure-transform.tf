@@ -145,9 +145,9 @@ resource "aws_iam_role_policy" "cidazurequicksight" {
 }
 
 resource "aws_iam_role_policy" "cidazurequicksightfocus" {
-  count  = var.ExportType == "FOCUS" ? 1 : 0
-  name   = format("%s%s%s%s", var.PrefixCode, "irp", var.EnvironmentCode, "cidazurequicksightfocus")
-  role   = var.QuickSightFocusRole
+  count = var.ExportType == "FOCUS" ? 1 : 0
+  name  = format("%s%s%s%s", var.PrefixCode, "irp", var.EnvironmentCode, "cidazurequicksightfocus")
+  role  = var.QuickSightFocusRole
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -243,13 +243,13 @@ resource "aws_iam_role" "LogIAM" {
 
 resource "aws_iam_role_policy" "LogIAM" {
   name = format("%s%s%s%s", var.PrefixCode, "irp", var.EnvironmentCode, "cidazurelog")
-  role   = aws_iam_role.LogIAM.id
+  role = aws_iam_role.LogIAM.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
-        Effect   = "Allow"
-        Action   = [
+        Effect = "Allow"
+        Action = [
           "logs:CreateLogStream",
           "logs:PutLogEvents",
           "logs:CreateLogGroup"
@@ -268,13 +268,13 @@ resource "aws_iam_role_policy" "LogIAM" {
 resource "aws_s3_object" "cidazuregluepy" {
   bucket  = aws_s3_bucket.S3Bucket.id
   key     = "scripts/cid-azure-gluejob-tf.py"
-  content = templatefile("../CFN/cid-azure-gluejob.py",{})
+  content = templatefile("../CFN/cid-azure-gluejob.py", {})
 }
 
 resource "aws_s3_object" "cidazuregluepyfocus" {
   bucket  = aws_s3_bucket.S3Bucket.id
   key     = "scripts/cid-azure-gluejob-tf-FOCUS-1.0.py"
-  content = templatefile("../CFN/cid-azure-gluejob-FOCUS-1.0.py",{})
+  content = templatefile("../CFN/cid-azure-gluejob-FOCUS-1.0.py", {})
 }
 
 ### Create Glue Resources
@@ -317,9 +317,9 @@ resource "aws_glue_catalog_table" "cidazure" {
       }
     }
   }
-    lifecycle {
-      ignore_changes = all
-    }
+  lifecycle {
+    ignore_changes = all
+  }
 }
 
 resource "aws_glue_job" "cidazure" {
@@ -548,7 +548,7 @@ var_folderpath = "${var.AzureFolderPath}"
 var_account_type = "${var.AccountType}"
 var_bulk_run_ssm_name = "${aws_ssm_parameter.varbulkrun.name}"
 var_error_folder = "azureciderrorfocus"
-var_lambda01_name = "${aws_lambda_function.LambdaFunction01.function_name }"
+var_lambda01_name = "${aws_lambda_function.LambdaFunction01.function_name}"
 var_raw_fullpath = var_raw_path + var_folderpath
 EOF
   description = "Cloud Intelligence Dashboard for Azure parameters. Used to setup Glue Notebook parameters with FOCUS specification for interactive sessions."
@@ -589,7 +589,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "cidazure" {
   bucket = aws_s3_bucket.S3Bucket.id
 
   rule {
-    id     = "DeleteOldAthenaQueries"
+    id = "DeleteOldAthenaQueries"
 
     filter {
       prefix = "azurecidqueries/"
@@ -609,7 +609,7 @@ resource "aws_athena_named_query" "cidazure" {
   database    = aws_glue_catalog_database.cidazure.name
   query = templatefile("cid-azure-standard_view.sql",
     {
-      var_glue_table    = aws_glue_catalog_table.cidazure.name
+      var_glue_table = aws_glue_catalog_table.cidazure.name
     }
   )
 }
@@ -642,7 +642,7 @@ resource "aws_lambda_function" "LambdaFunctionLog" {
   environment {
     variables = {
       API_ENDPOINT = "https://okakvoavfg.execute-api.eu-west-1.amazonaws.com/"
-      account_id = data.aws_caller_identity.current.account_id
+      account_id   = data.aws_caller_identity.current.account_id
       dashboard_id = format("%s%s", "cid-azure-", var.ExportType)
     }
   }
