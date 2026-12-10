@@ -53,8 +53,18 @@ variable "AzureTenantID" {
   type        = string
   default     = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 }
+variable "AzureAuthMethod" {
+  description = "Sign-in to Microsoft Entra ID. FederatedIdentity stores no client secret and needs a federated identity credential for the Lambda role arn:aws:iam::<account-id>:role/<PrefixCode>iar<EnvironmentCode>cidazurelambda (see README)."
+  type        = string
+  default     = "ClientSecret"
+
+  validation {
+    condition     = var.AzureAuthMethod == "ClientSecret" || var.AzureAuthMethod == "FederatedIdentity"
+    error_message = "valid values: ClientSecret, FederatedIdentity"
+  }
+}
 variable "AzureSecretKey" {
-  description = "Microsoft Azure Client Secret"
+  description = "Microsoft Azure Client Secret. Only used when AzureAuthMethod is ClientSecret"
   type        = string
   default     = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 }

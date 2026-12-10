@@ -21,6 +21,7 @@ Metadata:
           - AzureBlobURL
           - AzureApplicationID
           - AzureTenantID
+          - AzureAuthMethod
           - AzureSecretKey
           - AzureDateFormat
           - AzureFolderPath
@@ -104,9 +105,16 @@ Parameters:
     Description: Microsoft Azure Tenant ID
     Default: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
     NoEcho: true
+  AzureAuthMethod:
+    Type: String
+    Description: Sign-in to Microsoft Entra ID. FederatedIdentity stores no client secret and needs a federated identity credential for the Lambda role arn:aws:iam::<account-id>:role/<PrefixCode>iar<EnvironmentCode>cidazurelambda (see README)
+    Default: ClientSecret
+    AllowedValues:
+      - ClientSecret
+      - FederatedIdentity
   AzureSecretKey:
     Type: String
-    Description: Microsoft Azure Client Secret
+    Description: Microsoft Azure Client Secret. Only used when AzureAuthMethod is ClientSecret
     Default: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
     NoEcho: true
   AzureDateFormat:
@@ -211,6 +219,7 @@ Conditions:
   IsExportFocus: !Equals [!Ref ExportType, "FOCUS"]
   IsExportStandard: !Equals [!Ref ExportType, "Standard"]
   IsVersion1r2: !Equals [!Ref AzureFocusVersion, "v1.0r2"]
+  UseFederatedIdentity: !Equals [!Ref AzureAuthMethod, "FederatedIdentity"]
 
 Resources:
   ### Create a Resource Group for CloudFormation resources
@@ -572,6 +581,18 @@ Resources:
                   - logs:CreateLogGroup
                 Resource:
                   - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:*
+              # IAM outbound identity federation: a short-lived JWT that only Microsoft Entra ID accepts
+              - !If
+                - UseFederatedIdentity
+                - Effect: Allow
+                  Action:
+                    - sts:GetWebIdentityToken
+                  Resource: "*"
+                  Condition:
+                    ForAnyValue:StringEquals:
+                      sts:IdentityTokenAudience:
+                        - api://AzureADTokenExchange
+                - !Ref AWS::NoValue
       Tags:
         - Key: Owner
           Value: !Sub ${OwnerTag}
@@ -1199,6 +1220,7 @@ Resources:
           maxPartitionsPerFile: !Ref MaxPartitionsPerFile
           UseFullFilePath: !Ref UseFullFilePath
           resourcePrefix: !Ref PrefixCode
+          authMethod: !Ref AzureAuthMethod
       FunctionName: !Sub ${PrefixCode}lmd${EnvironmentCode}cidazurelambda01
       Handler: blobcopy-launch-qualification.lambda_handler
       KmsKeyArn: !GetAtt KMSKey.Arn
@@ -1206,7 +1228,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda01.zip
+        S3Key: cid-azure-lambda01-v2.zip
       MemorySize: 128
       ReservedConcurrentExecutions: 1
       Role: !GetAtt LambdaIAM.Arn
@@ -1242,7 +1264,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda02.zip
+        S3Key: cid-azure-lambda02-v2.zip
       MemorySize: 2560
       ReservedConcurrentExecutions: 1
       Role: !GetAtt LambdaIAM.Arn
@@ -1287,7 +1309,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda03.zip
+        S3Key: cid-azure-lambda03-v2.zip
       MemorySize: 5120
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
@@ -1331,7 +1353,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda04.zip
+        S3Key: cid-azure-lambda04-v2.zip
       MemorySize: 1024
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
@@ -1366,7 +1388,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda05.zip
+        S3Key: cid-azure-lambda05-v2.zip
       MemorySize: 2056
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
@@ -1410,7 +1432,7 @@ Resources:
         - arm64
       Code:
         S3Bucket: !Sub ${SourceBucket}
-        S3Key: cid-azure-lambda06.zip
+        S3Key: cid-azure-lambda06-v2.zip
       MemorySize: 1024
       Role: !GetAtt LambdaIAM.Arn
       Runtime: python3.13
